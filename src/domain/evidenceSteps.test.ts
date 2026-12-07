@@ -1,3 +1,5 @@
+import { completeSteps as finish } from "../../tests/support/completeSteps.js";
+import { unknownTarget } from "./targetIdentity.js";
 import { describe, expect, it } from "vitest";
 import { createAnalysisProfile } from "./analysisProfile.js";
 import {
@@ -23,13 +25,6 @@ const target = {
   sha256: "a".repeat(64),
   format: "file",
 } as const;
-
-const finish = <Value>(steps: Iterator<void, Value, void>): Value => {
-  for (;;) {
-    const step = steps.next();
-    if (step.done) return step.value;
-  }
-};
 
 describe("cooperative immutable Evidence", () => {
   it.each([false, true])(
@@ -66,8 +61,16 @@ describe("cooperative immutable Evidence", () => {
   it("retains scalar results and unavailable-subject limitations", () => {
     const observation = { operation: "inspect", parameters: {}, result: null };
     expect(
-      finish(createImmutableEvidenceSteps(undefined, provider, observation)),
-    ).toEqual(createEvidence(undefined, provider, observation));
+      finish(
+        createImmutableEvidenceSteps(
+          unknownTarget("not-observed"),
+          provider,
+          observation,
+        ),
+      ),
+    ).toEqual(
+      createEvidence(unknownTarget("not-observed"), provider, observation),
+    );
   });
 
   it("rejects mutable results and mismatched producer profiles", () => {
